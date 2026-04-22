@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DMPs France -- Cloudflare Partner Intelligence Summary</title>
+<style>
+  :root { --cf-orange:#F6821F; --cf-dark:#1B1B1B; --cf-blue:#003682; --cf-light:#F4F4F4; --cf-white:#FFFFFF; --score-green:#28a745; --score-orange:#F6821F; --score-red:#dc3545; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:var(--cf-light);color:var(--cf-dark);line-height:1.6;}
+  .header{background:linear-gradient(135deg,var(--cf-dark) 0%,var(--cf-blue) 100%);color:white;padding:2rem;}
+  .header h1{font-size:1.8rem;margin-bottom:.3rem;} .header .subtitle{color:var(--cf-orange);font-size:1rem;font-weight:600;} .header .meta{font-size:.85rem;opacity:.8;margin-top:.5rem;}
+  .container{max-width:1200px;margin:0 auto;padding:1.5rem;}
+  .card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:1.5rem;margin-bottom:1.5rem;}
+  .card h2{color:var(--cf-blue);font-size:1.3rem;margin-bottom:1rem;border-bottom:3px solid var(--cf-orange);padding-bottom:.5rem;display:inline-block;}
+  .card h3{color:var(--cf-dark);font-size:1.05rem;margin:1rem 0 .5rem;}
+  table{width:100%;border-collapse:collapse;margin:.5rem 0;font-size:.9rem;}
+  th{background:var(--cf-blue);color:white;padding:.6rem .8rem;text-align:left;font-weight:600;}
+  td{padding:.5rem .8rem;border-bottom:1px solid #eee;vertical-align:top;}
+  tr:hover td{background:#f8f9fa;}
+  .overview-table td:first-child{font-weight:600;width:200px;color:var(--cf-blue);}
+  .score-bar-container{display:flex;align-items:center;gap:.5rem;}
+  .score-bar{height:22px;border-radius:11px;min-width:20px;display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:.75rem;}
+  .score-green{background:var(--score-green);} .score-orange{background:var(--score-orange);} .score-red{background:var(--score-red);}
+  .tag{display:inline-block;padding:.2rem .6rem;border-radius:4px;font-size:.75rem;font-weight:600;margin:.1rem;}
+  .tag-conflict-high{background:#fce4e4;color:#dc3545;border:1px solid #dc3545;}
+  .tag-conflict-medium{background:#fff3e0;color:#e65100;border:1px solid #F6821F;}
+  .tag-conflict-none{background:#e8f5e9;color:#28a745;border:1px solid #28a745;}
+  .tag-primary{background:var(--cf-orange);color:white;} .tag-secondary{background:var(--cf-blue);color:white;} .tag-expansion{background:#6c757d;color:white;}
+  .tag-partner{background:#e8f5e9;color:#2e7d32;border:1px solid #2e7d32;}
+  .tag-complementary{background:#e3f2fd;color:#1565c0;border:1px solid #1565c0;}
+  .priority-badge{display:inline-block;padding:.4rem 1rem;border-radius:20px;font-weight:700;font-size:.85rem;}
+  .priority-sofort{background:#dc3545;color:white;}
+  .priority-kurz{background:var(--cf-orange);color:white;}
+  .priority-mittel{background:#ffc107;color:#1B1B1B;}
+  .priority-lang{background:#6c757d;color:white;}
+  .priority-sonder{background:var(--cf-blue);color:white;}
+  .overall-score{display:flex;align-items:center;justify-content:center;gap:1rem;padding:1.5rem;background:linear-gradient(135deg,var(--cf-dark) 0%,var(--cf-blue) 100%);border-radius:12px;color:white;margin:1rem 0;}
+  .overall-score .number{font-size:3rem;font-weight:800;color:var(--cf-orange);} .overall-score .label{font-size:1rem;opacity:.9;}
+  .conflict-summary{background:#e8f5e9;border:1px solid #a5d6a7;border-radius:8px;padding:1rem;margin:1rem 0;}
+  .footer{text-align:center;padding:2rem;color:#999;font-size:.8rem;}
+  .section-label{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--cf-orange);font-weight:700;margin-bottom:.3rem;}
+  .highlight-box{background:linear-gradient(135deg,#e8f5e9,#f1f8e9);border:2px solid #66bb6a;border-radius:10px;padding:1rem;margin:1rem 0;}
+
+  /* Ranking table */
+  .ranking-table{font-size:.82rem;}
+  .ranking-table th{padding:.5rem .6rem;text-align:center;font-size:.78rem;white-space:nowrap;}
+  .ranking-table td{padding:.45rem .6rem;text-align:center;}
+  .ranking-table td:nth-child(2){text-align:left;font-weight:600;}
+  .ranking-table td:nth-child(10){text-align:left;font-size:.78rem;}
+  .ranking-table td:nth-child(11){text-align:left;font-size:.78rem;}
+  .ranking-table td:nth-child(12){text-align:center;}
+  .ranking-table tr:first-child td{background:rgba(40,167,69,.06);}
+  .score-dot{display:inline-block;width:28px;height:28px;border-radius:50%;line-height:28px;text-align:center;color:white;font-weight:700;font-size:.72rem;}
+  .score-dot.green{background:var(--score-green);}
+  .score-dot.orange{background:var(--score-orange);}
+  .score-dot.red{background:var(--score-red);}
+  .score-dot.grey{background:#6c757d;}
+  .overall-cell{font-weight:800;font-size:.95rem;}
+
+  /* Company cards */
+  .company-card{background:white;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:1.5rem;margin-bottom:1.5rem;border-left:5px solid var(--cf-blue);}
+  .company-card .card-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem;}
+  .company-card .card-header h3{color:var(--cf-blue);font-size:1.2rem;margin:0;border-bottom:none;}
+  .company-card .card-meta{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.3rem .8rem;font-size:.85rem;margin-bottom:1rem;padding:.8rem;background:var(--cf-light);border-radius:8px;}
+  .company-card .card-meta span{display:block;}
+  .company-card .card-meta .label{color:var(--cf-blue);font-weight:600;font-size:.75rem;text-transform:uppercase;letter-spacing:.5px;}
+  .company-card p{font-size:.9rem;margin-bottom:.8rem;}
+  .company-card .section-title{font-size:.85rem;font-weight:700;color:var(--cf-dark);margin:.8rem 0 .3rem;text-transform:uppercase;letter-spacing:.5px;}
+  .tags-row{display:flex;flex-wrap:wrap;gap:.3rem;margin:.3rem 0;}
+  .land-deal{background:#f8f9fa;border-left:4px solid var(--cf-orange);padding:.6rem 1rem;border-radius:0 8px 8px 0;font-size:.88rem;margin:.6rem 0;}
+
+  /* Strategy section */
+  .strat-group{margin-bottom:1.2rem;}
+  .strat-group h3{margin-bottom:.5rem;}
+  .strat-group p{font-size:.9rem;margin-left:1rem;}
+  .strat-group ul{list-style:none;margin-left:1rem;}
+  .strat-group ul li{font-size:.9rem;padding:.3rem 0;border-bottom:1px solid #f0f0f0;}
+  .strat-group ul li:last-child{border-bottom:none;}
+
+  @media(max-width:768px){.container{padding:.8rem;}.card,.company-card{padding:1rem;}table{font-size:.75rem;}th,td{padding:.3rem;}
+    .ranking-table{display:block;overflow-x:auto;white-space:nowrap;}
+    .company-card .card-meta{grid-template-columns:1fr;}
+    .score-dot{width:24px;height:24px;line-height:24px;font-size:.65rem;}
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header"><div class="container">
+  <div class="section-label">Cloudflare Partner Intelligence</div>
+  <h1>DMPs France</h1>
+  <div class="subtitle">Cloudflare Partner Intelligence Summary</div>
+  <div class="meta">13 Companies Assessed | 22. April 2026 | Isabella Huber, Partner Manager</div>
+  <div class="meta" style="margin-top:.3rem;opacity:.65;font-size:.8rem;">Note: French-market (non-DACH) companies &mdash; assessed for Cloudflare partner potential in France</div>
+</div></div>
+
+<div class="container">
+
+<!-- COMPARATIVE RANKING TABLE -->
+<div class="card" style="overflow-x:auto;">
+<h2>Comparative Ranking</h2>
+<table class="ranking-table">
+<thead>
+<tr>
+  <th>Rang</th>
+  <th style="text-align:left;">Firma</th>
+  <th>Overall</th>
+  <th>P1<br><span style="font-weight:400;font-size:.65rem;">Security</span></th>
+  <th>P2<br><span style="font-weight:400;font-size:.65rem;">Cloud</span></th>
+  <th>P3<br><span style="font-weight:400;font-size:.65rem;">MSP</span></th>
+  <th>P4<br><span style="font-weight:400;font-size:.65rem;">Services</span></th>
+  <th>P5<br><span style="font-weight:400;font-size:.65rem;">Disrupt</span></th>
+  <th>+1<br><span style="font-weight:400;font-size:.65rem;">Lock-In</span></th>
+  <th style="text-align:left;">Typ</th>
+  <th style="text-align:left;">Conflicts</th>
+  <th>Priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><strong>1</strong></td>
+  <td style="text-align:left;">Tersedia</td>
+  <td class="overall-cell" style="color:var(--score-green);">8.5</td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td style="text-align:left;">MSSP Partner</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-sofort">Sofort</span></td>
+</tr>
+<tr>
+  <td><strong>2</strong></td>
+  <td style="text-align:left;">EXEO.NET</td>
+  <td class="overall-cell" style="color:var(--score-green);">8.5</td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td style="text-align:left;">Existing MSSP Partner</td>
+  <td style="text-align:left;">1 (Fortinet)</td>
+  <td><span class="priority-badge priority-sofort">Sofort</span></td>
+</tr>
+<tr>
+  <td><strong>3</strong></td>
+  <td style="text-align:left;">LINKT</td>
+  <td class="overall-cell" style="color:var(--score-green);">7.5</td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td style="text-align:left;">Telecom/MSSP</td>
+  <td style="text-align:left;">0&ndash;1</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>4</strong></td>
+  <td style="text-align:left;">TIWAS COMPANY</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.5</td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot red">3</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">10</span></td>
+  <td style="text-align:left;">Micro-Partner</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>5</strong></td>
+  <td style="text-align:left;">Esokia</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.5</td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">10</span></td>
+  <td style="text-align:left;">SI/Web Agency</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>6</strong></td>
+  <td style="text-align:left;">CFI</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.0</td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">4</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td style="text-align:left;">VAR/SI Partner</td>
+  <td style="text-align:left;">1 (Sophos)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>7</strong></td>
+  <td style="text-align:left;">Apixit</td>
+  <td class="overall-cell" style="color:var(--score-orange);">6.0</td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">4</span></td>
+  <td style="text-align:left;">MSSP Partner</td>
+  <td style="text-align:left;">3 (Netskope, Fortinet, Cisco)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>8</strong></td>
+  <td style="text-align:left;">Hexanet</td>
+  <td class="overall-cell" style="color:var(--score-orange);">5.5</td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot red">3</span></td>
+  <td style="text-align:left;">Existing MSSP Partner</td>
+  <td style="text-align:left;">3 (Fortinet, F5, Cisco)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>9</strong></td>
+  <td style="text-align:left;">Adista</td>
+  <td class="overall-cell" style="color:var(--score-orange);">5.5</td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot red">3</span></td>
+  <td style="text-align:left;">Telecom/MSSP</td>
+  <td style="text-align:left;">4 (Cato, Fortinet, Cisco, PAN)</td>
+  <td><span class="priority-badge priority-mittel">Mittelfristig</span></td>
+</tr>
+<tr>
+  <td><strong>10</strong></td>
+  <td style="text-align:left;">Medialight</td>
+  <td class="overall-cell" style="color:var(--score-orange);">5.5</td>
+  <td><span class="score-dot red">3</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">4</span></td>
+  <td><span class="score-dot green">8</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">10</span></td>
+  <td style="text-align:left;">Direct Customer/Micro</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>11</strong></td>
+  <td style="text-align:left;">Interdata</td>
+  <td class="overall-cell" style="color:var(--score-red);">4.0</td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">6</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot red">3</span></td>
+  <td style="text-align:left;">SI/VAR Partner</td>
+  <td style="text-align:left;">4 (Netskope, Fortinet, PAN, Cisco)</td>
+  <td><span class="priority-badge priority-kurz">Kurzfristig</span></td>
+</tr>
+<tr>
+  <td><strong>12</strong></td>
+  <td style="text-align:left;">Axians FR</td>
+  <td class="overall-cell" style="color:var(--score-red);">4.0</td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot red">2</span></td>
+  <td style="text-align:left;">GSI Partner</td>
+  <td style="text-align:left;">6 (Cisco, Fortinet, PAN, F5, Versa, Check Point)</td>
+  <td><span class="priority-badge priority-mittel">Mittelfristig</span></td>
+</tr>
+<tr>
+  <td><strong>13</strong></td>
+  <td style="text-align:left;">LouNivo</td>
+  <td class="overall-cell" style="color:var(--score-red);">3.0</td>
+  <td><span class="score-dot red">3</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot orange">5</span></td>
+  <td><span class="score-dot green">9</span></td>
+  <td><span class="score-dot green">7</span></td>
+  <td><span class="score-dot green">10</span></td>
+  <td style="text-align:left;">Not a fit (too small)</td>
+  <td style="text-align:left;">0</td>
+  <td><span class="priority-badge priority-lang">Langfristig</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<!-- INDIVIDUAL COMPANY CARDS -->
+<div class="card"><h2>Individual Company Summaries</h2></div>
+
+<!-- 1. Tersedia -->
+<div class="company-card" style="border-left-color:#dc3545;">
+  <div class="card-header">
+    <h3>1. Tersedia &mdash; 8.5/10</h3>
+    <span class="priority-badge priority-sofort">Sofort</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Chatou (Yvelines), Ile-de-France</span>
+    <span><span class="label">Employees</span>~50</span>
+    <span><span class="label">Website</span><a href="https://www.tersedia.fr" target="_blank">tersedia.fr</a></span>
+    <span><span class="label">Type</span>MSSP Partner</span>
+  </div>
+  <p>French MSSP offering IT-as-a-Service, 24/7 SOC (Sekoia.io + HarfangLab), WAFaaS, FWaaS, BaaS, DRaaS. Full L1/L2/L3 support stack. Multi-cloud (Dell, HPE, VMware, OVH, Microsoft), Kubernetes CaaS. Revenue EUR 16M (2022). Deliberately chose French sovereign cybersecurity stack over US incumbents. Publishes deep Zero Trust/SASE/SSE content series. ISO 27001, HDS, ExpertCyber, Hexatrust member.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 direct conflicts. Greenfield for CF across SASE, WAF, CDN, DDoS.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (power WAFaaS)</span>
+    <span class="tag tag-primary">Zero Trust Access/Gateway</span>
+    <span class="tag tag-primary">DDoS Protection</span>
+    <span class="tag tag-secondary">Magic WAN/Firewall</span>
+    <span class="tag tag-secondary">API Shield</span>
+    <span class="tag tag-secondary">Email Security</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> WAF to power their WAFaaS offering + Zero Trust (Access/Gateway) to power emerging SASE practice. Published SASE/SSE/ZTNA content shows clear intent. Position EU data localization for HDS/healthcare clients.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Sylvain Robert (President), Christophe Sainte-Livrade (CTO)</p>
+</div>
+
+<!-- 2. EXEO.NET -->
+<div class="company-card" style="border-left-color:#dc3545;">
+  <div class="card-header">
+    <h3>2. EXEO.NET &mdash; 8.5/10</h3>
+    <span class="priority-badge priority-sofort">Sofort</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Paris, France (+ Beirut, Dubai)</span>
+    <span><span class="label">Employees</span>40+ certified engineers</span>
+    <span><span class="label">Website</span><a href="https://www.exeo.net" target="_blank">exeo.net</a></span>
+    <span><span class="label">Type</span>Existing MSSP Partner</span>
+  </div>
+  <p>Core cybersecurity MSSP already selling Cloudflare Enterprise WAF. 24/7 SOC with T1/T2/T3 CSIRT, managed WAF, MDR, GRC, vCISO, ISO consulting. Multi-cloud (AWS, Azure, GCP). Serves 200+ clients across 17 EMEA countries. API-first, SaaS-delivered security model. 5 security certifications (ISO 27001, ISO 27017, ISO 27701, SOC 2 Type 2, ExpertCyber).</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 1 conflict: Fortinet (FortiMail + NGFW/SD-WAN). CF is already primary WAF vendor.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Zero Trust (Access/Gateway/ZTNA)</span>
+    <span class="tag tag-primary">Email Security Area 1</span>
+    <span class="tag tag-secondary">Bot Management</span>
+    <span class="tag tag-secondary">API Shield</span>
+    <span class="tag tag-secondary">Magic Transit/WAN</span>
+    <span class="tag tag-expansion">DLP</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Expand existing WAF relationship to full Cloudflare One (SASE/Zero Trust). Zero SSE/SASE vendor present = biggest greenfield within existing partnership. Then Email Security to displace Mimecast/FortiMail.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Cybersecurity team via contact@exeo.net &mdash; request partner review meeting through existing CF channel manager.</p>
+</div>
+
+<!-- 3. LINKT -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>3. LINKT &mdash; 7.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>La D&eacute;fense (Courbevoie), Paris</span>
+    <span><span class="label">Employees</span>~400</span>
+    <span><span class="label">Website</span><a href="https://www.linkt.fr" target="_blank">linkt.fr</a></span>
+    <span><span class="label">Type</span>Telecom Operator / MSSP Partner</span>
+  </div>
+  <p>French telecom operator with 20,000+ connected client sites. SOC &ldquo;6&egrave;me Sens&rdquo; (24/7, France Cybersecurity labeled), Anti-DDoS (capped at 10 Gbps), managed firewall, EDR/SIEM/SOAR. Acquired Capfi security business. Sovereignty-first approach &mdash; partners exclusively with French/European cybersecurity vendors (Sekoia.io, HarfangLab, Gatewatcher). France Cybersecurity label, Hexatrust member, CANUT Lot 4.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">LOW &mdash; 0&ndash;1 conflicts. Fortinet suspected but unconfirmed. Sovereign tech stack, no SASE/CDN/WAF competitor.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Magic Transit (10 Gbps &rarr; 321+ Tbps)</span>
+    <span class="tag tag-primary">DDoS Protection L3/L4/L7</span>
+    <span class="tag tag-primary">WAF (replace OGO Security)</span>
+    <span class="tag tag-secondary">Gateway DNS Security</span>
+    <span class="tag tag-secondary">Zero Trust Access/Gateway</span>
+    <span class="tag tag-secondary">CDN</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Magic Transit / Anti-DDoS upgrade &mdash; their 10 Gbps cloud DDoS is massively underscaled vs. Cloudflare&rsquo;s 321+ Tbps. Dual opportunity: direct customer (protect own infra) or MSSP partner (resell DDoS to 20K+ sites). Emphasize EU data processing and Paris edge presence.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Bruno Boutet (Dir. BU Cybersecurity), Bertrand Lebarbier (DG)</p>
+</div>
+
+<!-- 4. TIWAS COMPANY -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>4. TIWAS COMPANY &mdash; 6.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Saint-Rogatien (La Rochelle), France</span>
+    <span><span class="label">Employees</span>2&ndash;10 (micro-enterprise)</span>
+    <span><span class="label">Website</span><a href="https://www.tiwas.fr" target="_blank">tiwas.fr</a></span>
+    <span><span class="label">Type</span>Micro-Partner / Implementation Partner</span>
+  </div>
+  <p>Micro-firm already deploying Cloudflare (DNS, WAF, Zero Trust) for clients via AWS Marketplace. Security audits for internet services, AWS-native and Cloudflare-native cloud infrastructure deployment. Project-based delivery model. Already bet on Cloudflare as a challenger vendor &mdash; innovative GTM for a micro-firm. AWS Marketplace seller.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts. Cloudflare-aligned shop. Already deploying CF DNS, WAF, and ZT.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (expand scope)</span>
+    <span class="tag tag-primary">Zero Trust Access/Gateway</span>
+    <span class="tag tag-primary">DNS</span>
+    <span class="tag tag-secondary">DDoS Protection</span>
+    <span class="tag tag-secondary">Workers (DevOps)</span>
+    <span class="tag tag-secondary">SASE packages</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Formalize existing informal relationship into Cloudflare Service Partner agreement. Already deploying CF products &mdash; needs official partnership tier and co-sell support. Enable them to resell SASE to French SMBs.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Charles Lebrun (President), Andres Ortiz Vacca (DG)</p>
+</div>
+
+<!-- 5. Esokia -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>5. Esokia &mdash; 6.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Neuilly-sur-Seine (Paris), France</span>
+    <span><span class="label">Employees</span>~120&ndash;130 (Esokia); 1,100+ (Maltem Group)</span>
+    <span><span class="label">Website</span><a href="https://www.esokia.com" target="_blank">esokia.com</a></span>
+    <span><span class="label">Type</span>SI / Web Agency Partner</span>
+  </div>
+  <p>Web agency and SI within Maltem Group (EUR 100M group revenue). 1,000+ projects delivered. Multi-cloud (Azure, AWS, GCP, OVH), modern web stack (React, Vue, Node.js, Docker, CI/CD). Services: web development, hosting, TMA (application maintenance), security audits, pentesting. Offshore model (Mauritius/Madagascar). Already runs esokia.com on Cloudflare. CyberVadis medal, TopTech Award (Cybersecurity).</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts. Vendor-agnostic positioning. Perfectly clean landscape.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (bundle with hosting/audit)</span>
+    <span class="tag tag-primary">CDN (standard for hosted sites)</span>
+    <span class="tag tag-primary">DDoS Protection</span>
+    <span class="tag tag-secondary">Bot Management (e-commerce)</span>
+    <span class="tag tag-secondary">Workers/Pages (edge-native)</span>
+    <span class="tag tag-secondary">Email Security</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Application Services bundle (WAF + CDN + DDoS) for their hosting practice &mdash; every client website they build and host needs this. Reference that esokia.com already runs on Cloudflare. Propose bundling CF into their hosting/audit offering.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Michel Demari (CEO), Maxime Morel-Bailly (Head of Cybersecurity)</p>
+</div>
+
+<!-- 6. CFI -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>6. CFI &mdash; 6.0/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Saint-Denis (Paris), France</span>
+    <span><span class="label">Employees</span>182 | Revenue EUR 127M</span>
+    <span><span class="label">Website</span><a href="https://www.cfigroupe.com" target="_blank">cfigroupe.com</a></span>
+    <span><span class="label">Type</span>VAR / SI Partner</span>
+  </div>
+  <p>French IT distribution leader evolving from box-mover to integrator. Growing &ldquo;Shield-On&rdquo; cybersecurity suite (12 solutions, Sophos-centric). Nexia managed services brand (4-tier IT management). ORIA AI platform. Strong education vertical (BETT Show, Acer, Google for Education). JDI annual innovation event (50 partner exhibitors). cfigroupe.com runs behind Cloudflare CDN (no formal partnership).</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-medium">MEDIUM &mdash; 1 conflict: Sophos (ZTNA/XGS &mdash; primary cyber vendor, joint events). No SASE, WAF, CDN, or DDoS partner.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Gateway SWG (education vertical)</span>
+    <span class="tag tag-primary">Zero Trust Access/ZTNA</span>
+    <span class="tag tag-secondary">WAF (public sector)</span>
+    <span class="tag tag-secondary">Email Security Area 1</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">CDN/DNS</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Gateway (SWG) for Education &mdash; CFI is strong in education and Cloudflare Gateway for web filtering in schools is a natural fit. Then expand ZT + WAF + Email Security to build out Shield-On with CF as platform. Propose participating in JDI 2027.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Thierry Clabault (President), Ari Paluyan (Cybersecurity lead)</p>
+</div>
+
+<!-- 7. Apixit -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>7. Apixit &mdash; 6.0/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Les Ulis, Ile-de-France</span>
+    <span><span class="label">Employees</span>~360 (Bechtle AG group)</span>
+    <span><span class="label">Website</span><a href="https://www.apixit.fr" target="_blank">apixit.fr</a></span>
+    <span><span class="label">Type</span>MSSP Partner (Bechtle AG group)</span>
+  </div>
+  <p>Major French managed cybersecurity player within Bechtle AG group. SOC 24/7 (2 sites, 75+ engineers, 70K+ indicators, 2,000+ tickets/month). SSE/SASE practice (ZTNA, SWG, CASB, FWaaS), CNAPP, cloud security, CSIRT, pentesting, GRC, NIS2 consulting. ISO 27001, HDS, ITIL, EcoVadis Platinum (83/100, top 1%). Published thought leadership on DNS data exfiltration and SASE/SSE.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">HIGH &mdash; 3 conflicts: Netskope (Gold), Fortinet (Platinum/Expert), Cisco (Gold). Also Check Point (3 Stars).</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF/WAAP (best-in-class)</span>
+    <span class="tag tag-primary">DNS Security</span>
+    <span class="tag tag-secondary">DDoS</span>
+    <span class="tag tag-secondary">Magic WAN</span>
+    <span class="tag tag-secondary">Email Security Area 1</span>
+    <span class="tag tag-expansion">Cloudflare One SASE (alt/complement to Netskope)</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Lead with WAF/WAAP + DNS Security (leverage their DNS exfiltration article) &mdash; less competitive overlap than SASE. Then expand to Zero Trust as differentiated SASE alongside Netskope. Explore Bechtle group-wide partnership amplification.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Nicolas Berchoux (DG), J. Nemeth (SASE/Cyber lead)</p>
+</div>
+
+<!-- 8. Hexanet -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>8. Hexanet &mdash; 5.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Reims, France</span>
+    <span><span class="label">Employees</span>~180 | Revenue EUR 42M</span>
+    <span><span class="label">Website</span><a href="https://www.hexanet.fr" target="_blank">hexanet.fr</a></span>
+    <span><span class="label">Type</span>Existing MSSP Partner (Groupe ISAGRI)</span>
+  </div>
+  <p>Full MSSP within Groupe ISAGRI. Dedicated &ldquo;Hexanet Cybers&eacute;curit&eacute;&rdquo; sub-brand with SOC 24/7, CSIRT, Red Team, 100+ certified security experts. Manages 3,000+ firewalls, 15,000+ EDR endpoints. Owns 8 datacenters. Cloudflare logo already on their WAF page (tertiary option alongside FortiWeb and F5). ISO 27001, HDS (all 6 activities), ExpertCyber, OSCP, CEH, CRTO.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">HIGH &mdash; 3 conflicts: Fortinet (primary &mdash; 50+ certs, deeply embedded), F5 (Anti-DDoS/WAF), Cisco (network infra). CF exists but tertiary.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (expand tertiary &rarr; primary)</span>
+    <span class="tag tag-primary">DDoS Protection (challenge F5)</span>
+    <span class="tag tag-secondary">Bot Management (retail &mdash; Stokomani)</span>
+    <span class="tag tag-secondary">Magic Transit (protect 8 DCs)</span>
+    <span class="tag tag-secondary">CDN</span>
+    <span class="tag tag-secondary">Workers (ISV Platform Factory)</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Expand existing WAF footprint and challenge F5 with Cloudflare DDoS Protection (unmetered vs. F5 capacity limits). Acknowledge existing CF WAF presence and propose deepening to primary vendor.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Lionel Marchaud (Directeur G&eacute;n&eacute;ral)</p>
+</div>
+
+<!-- 9. Adista -->
+<div class="company-card" style="border-left-color:#ffc107;">
+  <div class="card-header">
+    <h3>9. Adista &mdash; 5.5/10</h3>
+    <span class="priority-badge priority-mittel">Mittelfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Max&eacute;ville (Nancy), France</span>
+    <span><span class="label">Employees</span>1,300+ | Revenue EUR 300M+</span>
+    <span><span class="label">Website</span><a href="https://www.adista.fr" target="_blank">adista.fr</a></span>
+    <span><span class="label">Type</span>Telecom/Cloud Operator + MSSP Partner</span>
+  </div>
+  <p>Major French telecom/cloud operator with 50,000 clients. Dedicated cybersecurity subsidiary (devensys). Sovereign cloud, managed Kubernetes, multi-cloud (Azure, private), edge computing. 16 owned datacenters. 24/7 SOC, managed SASE (Cato Networks exclusive), managed firewall (Fortinet), NOC. Part of Inherent group. Serves retail vertical including IDKids (980 sites) and Krys. ISO 27001, HDS, ISAE 3402, ARCEP member.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">HIGH &mdash; 4 conflicts: Cato Networks (strategic/exclusive SASE), Fortinet (firewall/SD-WAN), Cisco (Meraki), Palo Alto. SASE essentially locked.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (replace Ogo)</span>
+    <span class="tag tag-primary">CDN (no CDN partner)</span>
+    <span class="tag tag-primary">DDoS Protection</span>
+    <span class="tag tag-secondary">Bot Management (IDKids, Krys)</span>
+    <span class="tag tag-secondary">DNS</span>
+    <span class="tag tag-secondary">Email Security Area 1</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Application Services (WAF + CDN + DDoS) &mdash; least contested space. Position as complementary to Cato SASE, not a replacement. Target retail vertical (IDKids = 980 sites). Avoid SASE conversation initially.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Jean-F&eacute;lix Chevassu (Dir. Cybersecurity)</p>
+</div>
+
+<!-- 10. Medialight -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>10. Medialight &mdash; 5.5/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Ile de La R&eacute;union, France (Indian Ocean)</span>
+    <span><span class="label">Employees</span>&lt;30 (boutique)</span>
+    <span><span class="label">Website</span><a href="https://www.medialight.com" target="_blank">medialight.com</a></span>
+    <span><span class="label">Type</span>Direct Customer / Micro-Partner</span>
+  </div>
+  <p>Web/digital agency on Reunion Island. Already an active Cloudflare customer using DNS, CDN, Zero Trust/Access, Page Shield, NEL. Tech-forward for its size &mdash; early adopter of Cloudflare Zero Trust and Claude AI. Serves 29+ clients including airline portfolio (Air Austral, Air Burkina, Ewa Air, Tsaradia) and retail (Picard R&eacute;union). Primarily web development, design, SEO, hosting. Numeum member.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts. Already a Cloudflare-only shop for security/infrastructure. Perfectly clean.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (bundle for airline clients)</span>
+    <span class="tag tag-primary">CDN (standard for hosted sites)</span>
+    <span class="tag tag-secondary">Bot Management (e-commerce)</span>
+    <span class="tag tag-secondary">DDoS (airline/media clients)</span>
+    <span class="tag tag-secondary">Workers/Pages (edge compute)</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Formalize existing relationship as Cloudflare Service Partner &mdash; already deploy CF for themselves, now enable resell/deploy for 29+ clients, especially the airline portfolio needing WAF and DDoS. Low effort, just needs formalization.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Philippe Arnaud (CEO/Dirigeant)</p>
+</div>
+
+<!-- 11. Interdata -->
+<div class="company-card" style="border-left-color:var(--cf-orange);">
+  <div class="card-header">
+    <h3>11. Interdata &mdash; 4.0/10</h3>
+    <span class="priority-badge priority-kurz">Kurzfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Les Ulis (Paris-Saclay), France</span>
+    <span><span class="label">Employees</span>~146 | Revenue EUR 55M</span>
+    <span><span class="label">Website</span><a href="https://www.interdata.fr" target="_blank">interdata.fr</a></span>
+    <span><span class="label">Type</span>SI / VAR Partner</span>
+  </div>
+  <p>Legacy networking pioneer (since 1979) with EUR 55M revenue. Cybersecurity pillar covering access, flow, data protection, DDoS/WAF, NIS2/DORA compliance. CyberGuard managed SOC, 24/7 supervision, managed SD-WAN, monitoring/NOC since 2007. Serves public sector via CAIH (hospitals) and CANUT (local government) procurement frameworks. Hardware-based DDoS (A10/NetScout) and WAF (A10/Fortinet). No cloud-native CDN, WAF, or DDoS solution. ISO 9001, EcoVadis Silver.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">HIGH &mdash; 4 conflicts: Netskope (SASE/CASB/SSE), Fortinet (strategic SD-WAN/NGFW/WAF), Palo Alto (NGFW), Cisco (networking &amp; security).</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">WAF (no cloud WAF partner)</span>
+    <span class="tag tag-primary">DDoS Protection (displace A10/NetScout)</span>
+    <span class="tag tag-primary">CDN (zero CDN partner)</span>
+    <span class="tag tag-secondary">Bot Management</span>
+    <span class="tag tag-secondary">Email Security Area 1</span>
+    <span class="tag tag-secondary">DNS Security</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Application Services (WAF + CDN + DDoS) &mdash; the one area with no cloud-native vendor. Position as cloud-native layer complementing (not replacing) Netskope SSE and Fortinet SD-WAN. CAIH/CANUT public procurement frameworks as entry vector.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Laurent Frappereau (Dir. de la publication / likely CEO)</p>
+</div>
+
+<!-- 12. Axians FR -->
+<div class="company-card" style="border-left-color:#ffc107;">
+  <div class="card-header">
+    <h3>12. Axians FR &mdash; 4.0/10</h3>
+    <span class="priority-badge priority-mittel">Mittelfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Paris/Courbevoie, France</span>
+    <span><span class="label">Employees</span>~4,200 (France); VINCI Energies: 102,000 globally</span>
+    <span><span class="label">Website</span><a href="https://www.axians.fr" target="_blank">axians.fr</a></span>
+    <span><span class="label">Type</span>GSI Partner (Global Systems Integrator)</span>
+  </div>
+  <p>One of France&rsquo;s top cybersecurity SIs within VINCI Energies (EUR 20.4B). Axians globally ~EUR 6B+. Solar SOC platform with 24/7 monitoring, Solar Response (14 regional MSSPs), Solar Managed. PASSI-qualified (ANSSI), CERT authorized, FIRST member, ExpertCyber, Hexatrust. Red Team, CSIRT capabilities. Serves public sector and critical infrastructure. Microsoft Azure Expert MSP. Conservative GSI/VINCI culture, multi-vendor approach.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-high">VERY HIGH &mdash; 6 conflicts: Cisco (strategic XDR/Webex), Fortinet, Palo Alto, F5, Versa Networks (SD-WAN/SASE), Check Point. Zscaler/Netskope notably absent.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-primary">Zero Trust Access/Gateway (fill ZS/NS gap)</span>
+    <span class="tag tag-secondary">WAF (complement F5)</span>
+    <span class="tag tag-secondary">DDoS Protection (public sector)</span>
+    <span class="tag tag-secondary">API Security</span>
+    <span class="tag tag-secondary">Email Security Area 1</span>
+    <span class="tag tag-secondary">DNS Security</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Position Cloudflare Zero Trust as cloud-native SASE alternative filling the Zscaler/Netskope gap. ZT deployment at VINCI Archipel campus is a live showcase. Expand to API Security, Email Security, WAF for a Cloudflare-within-Solar-SOC story. Long sales cycle &mdash; requires top-down GSI engagement.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> Vincent Bazillio (Global Cyber Expert)</p>
+</div>
+
+<!-- 13. LouNivo -->
+<div class="company-card" style="border-left-color:#6c757d;">
+  <div class="card-header">
+    <h3>13. LouNivo &mdash; 3.0/10</h3>
+    <span class="priority-badge priority-lang">Langfristig</span>
+  </div>
+  <div class="card-meta">
+    <span><span class="label">HQ</span>Paris 8&egrave;me, France (virtual office)</span>
+    <span><span class="label">Employees</span>2&ndash;10</span>
+    <span><span class="label">Website</span><a href="https://www.lounivo.com" target="_blank">lounivo.com</a></span>
+    <span><span class="label">Type</span>Not a fit (too small/new, founded Oct 2024)</span>
+  </div>
+  <p>Cloud migration/FinOps specialist. Cloud-first (Outscale, AWS, GCP, Azure), sovereign cloud specialist, IaC (HashiCorp). Partners with Ubika (WAF) and Wallix (PAM) but security is not core. Pure consulting/services &mdash; no hardware or license resale. EUR 1K capital, &lt;10 people, 18 months old. Promotes open-source/Linux. No meaningful security practice.</p>
+
+  <div class="section-title">Competitors Found</div>
+  <div class="tags-row">
+    <span class="tag tag-conflict-none">NONE &mdash; 0 conflicts. Clean slate but company is too small and too new for meaningful partnership.</span>
+  </div>
+
+  <div class="section-title">CF Product Recommendations</div>
+  <div class="tags-row">
+    <span class="tag tag-secondary">Very limited fit &mdash; possible niche referral partner for sovereign cloud + CF data localization projects</span>
+  </div>
+
+  <div class="land-deal"><strong>Land Deal:</strong> Not recommended. Monitor only. Revisit in 12&ndash;18 months if they grow significantly.</div>
+
+  <p style="font-size:.85rem;margin-top:.5rem;"><strong>Key Contact:</strong> J&eacute;r&ocirc;me Poudevigne (President)</p>
+</div>
+
+<!-- STRATEGIC PRIORITIZATION -->
+<div class="card">
+<h2>Strategic Prioritization</h2>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-sofort">Sofort</span></h3>
+  <ul>
+    <li><strong>Tersedia</strong> (8.5/10) &mdash; Zero competitors, 9/10 managed services, WAFaaS/FWaaS needing a vendor, deep Zero Trust/SASE content. ISO 27001/HDS. Contact Sylvain Robert.</li>
+    <li><strong>EXEO.NET</strong> (8.5/10) &mdash; Already an active Cloudflare MSSP partner selling Enterprise WAF. Massive expansion into Zero Trust/SASE and Email Security. 200+ clients in 17 countries.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-kurz">Kurzfristig</span> <span style="font-size:.85rem;font-weight:400;color:#666;">(1&ndash;3 Monate)</span></h3>
+  <ul>
+    <li><strong>LINKT</strong> (7.5/10) &mdash; Telecom operator with 20K+ client sites and 10 Gbps DDoS cap. Magic Transit upgrade is an obvious play. Sovereignty-first but open to complementary solutions.</li>
+    <li><strong>TIWAS COMPANY</strong> (6.5/10) &mdash; Already deploying CF (DNS, WAF, ZT) without formal partnership. Needs formalization. Micro but perfectly aligned.</li>
+    <li><strong>Esokia</strong> (6.5/10) &mdash; Clean landscape, existing CF customer on own site, strong hosting business with 1,000+ projects. Web agency with growing security practice.</li>
+    <li><strong>CFI</strong> (6.0/10) &mdash; EUR 127M revenue, growing Shield-On cyber practice, education vertical strength. Gateway for schools is the entry point.</li>
+    <li><strong>Apixit</strong> (6.0/10) &mdash; Strong MSSP (360 people, SOC 24/7) with Netskope as incumbent. WAF/DNS as entry, then SASE differentiation. Bechtle group amplification potential.</li>
+    <li><strong>Hexanet</strong> (5.5/10) &mdash; Existing CF WAF presence (tertiary). Expand to primary WAF + DDoS. Fortinet lock-in is a challenge. EUR 42M revenue.</li>
+    <li><strong>Medialight</strong> (5.5/10) &mdash; Already a deep CF customer. Formalize as micro-partner for Indian Ocean/R&eacute;union market.</li>
+    <li><strong>Interdata</strong> (4.0/10) &mdash; Despite low score (4 competitors), clear whitespace in cloud-native app security. CAIH/CANUT public procurement access. EUR 55M revenue.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-mittel">Mittelfristig</span> <span style="font-size:.85rem;font-weight:400;color:#666;">(3&ndash;6 Monate)</span></h3>
+  <ul>
+    <li><strong>Adista</strong> (5.5/10) &mdash; EUR 300M+ operator with 50K clients but Cato Networks SASE lock-in is a major blocker. Lead with app security (WAF/CDN/DDoS) to avoid SASE conflict.</li>
+    <li><strong>Axians FR</strong> (4.0/10) &mdash; GSI-level opportunity (EUR 6B+ Axians global) but 6 direct competitors. Fill the Zscaler/Netskope gap with Cloudflare Zero Trust. Long sales cycle.</li>
+  </ul>
+</div>
+
+<div class="strat-group">
+  <h3><span class="priority-badge priority-lang">Langfristig</span> <span style="font-size:.85rem;font-weight:400;color:#666;">(6+ Monate)</span></h3>
+  <ul>
+    <li><strong>LouNivo</strong> (3.0/10) &mdash; Too new (Oct 2024), too small (&lt;10 people). No security practice. Monitor for growth only.</li>
+  </ul>
+</div>
+
+<div class="highlight-box" style="margin-top:1.5rem;">
+  <strong>Summary:</strong> 2 Sofort opportunities (Tersedia, EXEO.NET) with exceptional alignment, 8 Kurzfristig targets across a mix of existing CF customers and greenfield partners, 2 Mittelfristig strategic plays (Adista, Axians FR), and 1 Langfristig monitor (LouNivo).
+</div>
+
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p><strong>Disclaimer:</strong> Assessments are based on publicly available information and AI analysis. Vendor relationships, company details, and deal sizing should be verified before outreach. All companies are France-based (non-DACH) &mdash; confirm regional coverage alignment.</p>
+  <p style="margin-top:.5rem;">Cloudflare Partner Intelligence | Generated 22. April 2026</p>
+</div>
+
+</body>
+</html>
